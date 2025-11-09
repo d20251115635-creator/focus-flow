@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusFlow - Time Management App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-clock"></i>
+        <span>FocusFlow</span>
+    </div>
+    <div class="nav-links">
+        <a href="#timer" class="nav-link active"><i class="fas fa-stopwatch"></i> Timer</a>
+        <a href="#tasks" class="nav-link"><i class="fas fa-tasks"></i> Tasks</a>
+        <a href="#goals" class="nav-link"><i class="fas fa-trophy"></i> Goals</a>
+        <a href="#history" class="nav-link"><i class="fas fa-history"></i> History</a>
+        <a href="#analytics" class="nav-link"><i class="fas fa-chart-line"></i> Stats</a>
+        <a href="#settings" class="nav-link"><i class="fas fa-cog"></i> Settings</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- TIMER SECTION -->
+    <section id="timer" class="section active">
+        <div class="section-header">
+            <h1>Pomodoro Timer</h1>
+            <p>Stay focused with customizable work sessions</p>
+        </div>
+
+        <div class="streak-card">
+            <i class="fas fa-fire"></i>
+            <div>
+                <div class="streak-number" id="streakCount">0</div>
+                <div class="streak-label">Day Streak</div>
+            </div>
+        </div>
+
+        <div class="timer-card">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-label" id="timerLabel">Focus Time</div>
+
+            <div class="timer-controls">
+                <button class="btn btn-primary" id="startBtn">
+                    <i class="fas fa-play"></i> Start
+                </button>
+                <button class="btn btn-secondary" id="pauseBtn" disabled>
+                    <i class="fas fa-pause"></i> Pause
+                </button>
+                <button class="btn btn-secondary" id="resetBtn">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <div class="custom-timer-section">
+                <label for="customMinutes">⚙️ Custom Timer (minutes):</label>
+                <div class="custom-timer-input">
+                    <input type="number" id="customMinutes" min="1" max="60" value="25" class="minutes-input">
+                    <button class="btn btn-secondary" id="setCustomBtn">
+                        <i class="fas fa-check"></i> Set
+                    </button>
+                </div>
+            </div>
+
+            <div class="timer-modes">
+                <button class="mode-btn active" data-mode="focus" data-minutes="25">Focus (25min)</button>
+                <button class="mode-btn" data-mode="short" data-minutes="5">Short Break (5min)</button>
+                <button class="mode-btn" data-mode="long" data-minutes="15">Long Break (15min)</button>
+            </div>
+        </div>
+
+        <div class="stats-mini">
+            <div class="stat-item">
+                <i class="fas fa-check-circle"></i>
+                <span id="sessionsToday">0</span> sessions today
+            </div>
+        </div>
+    </section>
+
+    <!-- TASKS SECTION -->
+    <section id="tasks" class="section">
+        <div class="section-header">
+            <h1>Task Manager</h1>
+            <p>Organize your work with priority levels</p>
+        </div>
+
+        <div class="task-input-card">
+            <input type="text" id="taskInput" placeholder="Add a new task..." class="task-input">
+            <select id="taskPriority" class="task-priority-select">
+                <option value="high">High Priority</option>
+                <option value="medium" selected>Medium</option>
+                <option value="low">Low Priority</option>
+            </select>
+            <button class="btn btn-primary" id="addTaskBtn">
+                <i class="fas fa-plus"></i> Add Task
+            </button>
+        </div>
+
+        <div class="priority-info">
+            <div class="priority-tag high">High</div> = Urgent & Important
+            <div class="priority-tag medium">Medium</div> = Important
+            <div class="priority-tag low">Low</div> = Nice to have
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+        <div class="empty-state" id="tasksEmpty">
+            <i class="fas fa-clipboard-list"></i>
+            <p>No tasks yet. Add your first task above!</p>
+        </div>
+    </section>
+
+    <!-- GOALS SECTION -->
+    <section id="goals" class="section">
+        <div class="section-header">
+            <h1>Goals Tracker</h1>
+            <p>Set and track your daily goals</p>
+        </div>
+
+        <div class="goal-input-card">
+            <input type="text" id="goalInput" placeholder="What's your goal today?" class="task-input">
+            <button class="btn btn-primary" id="addGoalBtn">
+                <i class="fas fa-plus"></i> Add Goal
+            </button>
+        </div>
+
+        <div class="progress-card">
+            <div class="progress-header">
+                <span>Today's Progress</span>
+                <span class="progress-text" id="progressText">0 / 0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="goal-list" id="goalList"></div>
+        <div class="empty-state" id="goalsEmpty">
+            <i class="fas fa-target"></i>
+            <p>No goals set. Start by adding a goal!</p>
+        </div>
+    </section>
+
+    <!-- HISTORY SECTION -->
+    <section id="history" class="section">
+        <div class="section-header">
+            <h1>Activity History</h1>
+            <p>View all your completed tasks and goals</p>
+        </div>
+
+        <div class="history-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+            <button class="filter-btn" data-filter="week">This Week</button>
+            <button class="filter-btn" data-filter="month">This Month</button>
+        </div>
+
+        <!-- Tasks History -->
+        <div class="history-section-card">
+            <h2><i class="fas fa-tasks"></i> Completed Tasks</h2>
+            <div class="history-list" id="taskHistoryList"></div>
+            <div class="empty-state" id="taskHistoryEmpty">
+                <i class="fas fa-clipboard-check"></i>
+                <p>No completed tasks yet.</p>
+            </div>
+        </div>
+
+        <!-- Goals History -->
+        <div class="history-section-card">
+            <h2><i class="fas fa-trophy"></i> Completed Goals</h2>
+            <div class="history-list" id="goalHistoryList"></div>
+            <div class="empty-state" id="goalHistoryEmpty">
+                <i class="fas fa-star"></i>
+                <p>No completed goals yet.</p>
+            </div>
+        </div>
+
+        <div class="clear-history-section">
+            <button class="btn btn-secondary" id="clearHistoryBtn">
+                <i class="fas fa-trash"></i> Clear All History
+            </button>
+        </div>
+    </section>
+
+    <!-- ANALYTICS SECTION -->
+    <section id="analytics" class="section">
+        <div class="section-header">
+            <h1>Your Statistics</h1>
+            <p>Track your productivity journey</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #3b82f6;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalMinutes">0</div>
+                    <div class="stat-label">Minutes Focused</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #10b981;">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalTasks">0</div>
+                    <div class="stat-label">Tasks Completed</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #f59e0b;">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" id="currentStreak">0</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #8b5cf6;">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-value" id="totalGoals">0</div>
+                    <div class="stat-label">Goals Achieved</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="achievements-card">
+            <h2>🏆 Achievements</h2>
+            <div class="achievements-grid" id="achievementsList">
+                <div class="achievement" data-unlock="1">
+                    <i class="fas fa-star"></i>
+                    <span>First Session</span>
+                </div>
+                <div class="achievement locked" data-unlock="5">
+                    <i class="fas fa-fire"></i>
+                    <span>5 Day Streak</span>
+                </div>
+                <div class="achievement locked" data-unlock="10">
+                    <i class="fas fa-medal"></i>
+                    <span>10 Tasks Done</span>
+                </div>
+                <div class="achievement locked" data-unlock="25">
+                    <i class="fas fa-crown"></i>
+                    <span>25 Sessions</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="quote-card">
+            <i class="fas fa-quote-left"></i>
+            <p id="motivationalQuote">"The secret of getting ahead is getting started."</p>
+            <span class="quote-author">- Mark Twain</span>
+        </div>
+    </section>
+
+    <!-- SETTINGS SECTION (NEW!) -->
+    <section id="settings" class="section">
+        <div class="section-header">
+            <h1>Settings</h1>
+            <p>Manage your app data and preferences</p>
+        </div>
+
+        <div class="settings-card">
+            <h2><i class="fas fa-database"></i> Data Management</h2>
+
+            <div class="settings-item">
+                <div class="settings-info">
+                    <h3>Reset All Data</h3>
+                    <p>Clear all tasks, goals, history, stats, and timer data. This action cannot be undone.</p>
+                </div>
+                <button class="btn btn-danger" id="resetAllBtn">
+                    <i class="fas fa-exclamation-triangle"></i> Reset Everything
+                </button>
+            </div>
+
+            <div class="settings-item">
+                <div class="settings-info">
+                    <h3>Export Data (Coming Soon)</h3>
+                    <p>Download your data as JSON file for backup.</p>
+                </div>
+                <button class="btn btn-secondary" disabled>
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </div>
+
+        <div class="settings-card">
+            <h2><i class="fas fa-info-circle"></i> About FocusFlow</h2>
+            <p><strong>Version:</strong> 2.0</p>
+            <p><strong>Created for:</strong> DEP 3053 Project</p>
+            <p><strong>Features:</strong> Timer, Tasks, Goals, History, Analytics</p>
+        </div>
+    </section>
+
+</div>
+
+<audio id="timerSound" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBCiCzPLaizsIHGS57O2iUQwOVKzl8bllHAU+k9nyy3ksBS17yPDckUAKFFuz6OyhUhEKSJ7j8bxrJAQof8vx2o4+CRxkvOvuqlYVDU2r5vS1YyEGPpPX8sN+LgUue8fw3JBBChRbs+ntnFgWClSg4fK6bykEJ4DN8diNPgsbb7nq7aVYFwxPqub0t2YjBzyU2fLCgDEFLnzH8N2SQBEUU7Pp7aFZGgtUoOLztW0rBSeAzvHYjz4LG26+6e2mWhkMTqvl9LZpJAU+kdfw" preload="auto"></audio>
+
+<script src="script.js"></script>
+</body>
+</html>
